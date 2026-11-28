@@ -28,7 +28,7 @@ class Decision:
     private: bool
 
 
-def decide(messages: list[dict]) -> Decision:
+def decide(messages: list[dict], *, classroom_cloud=False) -> Decision:
     # Sticky privacy: earlier private user turns can remain in the model context.
     user_text = " ".join(str(m.get("content", "")) for m in messages if m.get("role") == "user")
     text = user_text.casefold()
@@ -40,19 +40,30 @@ def decide(messages: list[dict]) -> Decision:
         "a3_alerts",
         "a3_draft_email",
     }
-    if any(
+    tool_context = any(
         c.get("function", {}).get("name") in sensitive_tools
         for m in messages
         for c in m.get("tool_calls", [])
         if isinstance(c, dict)
-    ):
-        return Decision("local", "private_tool_context", "private", True)
+    )
+    # User-marked private turns always stay on local Gemma and are held if it is offline.
     if any(
         word in text for word in ("confidential", "private", "secret", "locker code", "password")
     ):
         return Decision("local", "private_context", "private", True)
+    if tool_context:
+        # The classroom profile holds only synthetic test data, so its tool results may use
+        # the cloud when the laptop is offline. Other installations keep them local.
+        if classroom_cloud:
+            return Decision("cloud", "classroom_tool_context", "workflow", False)
+        return Decision("local", "private_tool_context", "private", True)
     if len(user_text) > 12000:
         return Decision("cloud", "long_context", "long_context", False)
+    if classroom_cloud and any(word in text for word in (
+        "email", "inbox", "calendar", "meeting", "remember", "recall", "memory",
+        "previous session", "last session", "briefing", "recap",
+    )):
+        return Decision("cloud", "integrated_workflow", "workflow", False)
     if any(
         word in text for word in ("step by step", "reason", "compare", "analy", "research", "plan")
     ):
@@ -270,13 +281,15 @@ class Router:
 
     async def complete(self, payload, decision=None):
         request_id = uuid.uuid4().hex
-        decision = decision or decide(payload["messages"])
+        decision = decision or decide(payload["messages"], classroom_cloud=self.s.classroom_cloud)
         transient = {
             "rate_limited",
             "transient_upstream",
             "model_unavailable",
             "paid_quota_exhausted",
         }
+        if self.s.classroom_cloud:
+            transient.add("provider_rejected")
         attempted_local = False
 
         async def attempt(route, reason):

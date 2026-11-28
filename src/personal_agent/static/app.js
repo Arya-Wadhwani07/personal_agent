@@ -87,3 +87,15 @@ async function showDrafts(){
   }catch(error){notice(error.message);}
 }
 $("refresh-drafts").onclick=showDrafts;
+async function showSchedules(){
+  const sessionKey=key;
+  try{const data=await draftRequest("/schedules");if(key&&key===sessionKey)$("schedules").textContent=JSON.stringify(data.items,null,2);}
+  catch(error){notice(error.message);}
+}
+$("refresh-schedules").onclick=showSchedules;
+document.querySelectorAll("[data-run]").forEach(button=>button.onclick=async()=>{
+  button.disabled=true;
+  try{const data=await draftRequest("/schedules/"+button.dataset.run+"/run",{});notice(data.status+". "+data.delivery);await showSchedules();}
+  catch(error){notice(error.message);}
+  finally{button.disabled=false;}
+});

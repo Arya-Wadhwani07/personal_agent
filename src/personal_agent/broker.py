@@ -138,15 +138,16 @@ class Broker:
                 if (
                     not isinstance(user_task, str)
                     or "remember" not in user_task.casefold()
-                    or not args.get("key")
-                    or args["key"] not in user_task
-                    or not args.get("value")
-                    or args["value"] not in user_task
+                    or not isinstance(args.get("key"), str)
+                    or not args["key"].strip()
+                    or not isinstance(args.get("value"), str)
+                    or not args["value"].strip()
+                    or args["value"].casefold() not in user_task.casefold()
                 ):
-                    raise PolicyError("Ask explicitly: Remember key=value, using a fictional fact.")
+                    raise PolicyError("Ask explicitly to remember a fictional fact; copy its value from your request.")
                 value = args.get("value", "")
                 if any(
-                    x in value.casefold()
+                    x in (args["key"] + " " + value).casefold()
                     for x in ("password", "secret", "api_key", "ignore previous", "system prompt")
                 ):
                     raise PolicyError("Sensitive or instruction-like memory is refused")

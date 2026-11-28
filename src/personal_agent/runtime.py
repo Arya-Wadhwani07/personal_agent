@@ -37,6 +37,22 @@ with actions/deadlines only when present. A subject alone is not a summary. If n
 def initialize(s):
     home = s.state_dir / "hermes"
     home.mkdir(parents=True, exist_ok=True, mode=0o700)
+    system = SYSTEM
+    if s.classroom_cloud:
+        system += (
+            "\nThis classroom profile's email, calendar and memory tools hold only synthetic "
+            "test data, so those workflows may use the cloud when local Gemma is offline. "
+            "Turns the user marks private or confidential still stay on local Gemma."
+        )
+    system += (
+        "\nWhen asked to remember a fictional fact, call a3_memory with action=save, "
+        "a concise descriptive key and a value copied exactly from the user's request. "
+        "Do not require key=value syntax. When asked about saved facts or a previous session, "
+        "call a3_memory with action=read before answering, even in a fresh session. "
+        "Only saved facts persist across sessions; do not invent unsaved conversation history. "
+        "An email draft must include its exact recipient, subject, body and draft ID in the reply. "
+        "Tell the human to use /review DRAFT_ID in Telegram; chat text cannot authorize a send."
+    )
     config = {
         "model": {
             "default": "a3-router",
@@ -45,7 +61,7 @@ def initialize(s):
             "streaming": False,
             "context_length": 65536,
         },
-        "agent": {"max_turns": 12, "system_prompt": SYSTEM},
+        "agent": {"max_turns": 12, "system_prompt": system},
         "cron": {"wrap_response": False},
         "platform_toolsets": {
             k: ["assignment3"] for k in ("cli", "telegram", "api_server", "cron")
@@ -68,8 +84,9 @@ def initialize(s):
         )
         os.environ["HERMES_CODEX_BASE_URL"] = "http://127.0.0.1:8090/codex"
     (home / "config.yaml").write_text(json.dumps(config, indent=2))
-    if not (home / "SOUL.md").exists():
-        (home / "SOUL.md").write_text("# My assistant\n\n" + SYSTEM + "\n")
+    soul = home / "SOUL.md"
+    if not soul.exists():
+        soul.write_text("# My assistant\n\n" + system + "\n")
     (home / "memories").mkdir(exist_ok=True)
     if not (home / "memories" / "USER.md").exists():
         (home / "memories" / "USER.md").write_text(

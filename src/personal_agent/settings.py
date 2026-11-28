@@ -13,6 +13,7 @@ class Settings:
     internal_key: str
     state_dir: Path = Path("/state")
     primary_auth: str = "api_key"
+    classroom_cloud: bool = False
     primary_key: str = ""
     primary_model: str = ""
     primary_url: str = "https://api.openai.com/v1/responses"
@@ -83,6 +84,7 @@ class Settings:
             internal_key=e.get("A3_INTERNAL_KEY", ""),
             state_dir=Path(e.get("A3_STATE_DIR", "/state")),
             primary_auth=e.get("A3_PRIMARY_AUTH", "oauth"),
+            classroom_cloud=e.get("A3_CLASSROOM_CLOUD", "false").lower() == "true",
             primary_key=e.get("A3_OPENAI_API_KEY", ""),
             primary_model=e.get("A3_OPENAI_MODEL", ""),
             paid_calls=e.get("A3_PAID_CALLS", "false").lower() == "true",

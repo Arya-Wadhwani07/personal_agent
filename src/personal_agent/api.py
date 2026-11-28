@@ -147,6 +147,8 @@ def internal_app(s: Settings, *, router=None, broker=None):
     notifier = Notifier(broker)
     broker.store.recover_notifications()
     app = base_app(s, lifespan)
+    schedule_lock = asyncio.Lock()
+    observed_runs = {}
 
     @app.middleware("http")
     async def auth(request, call_next):
@@ -181,7 +183,38 @@ def internal_app(s: Settings, *, router=None, broker=None):
         with broker.store.transaction():
             pass
         emit("heartbeat", component="state", outcome="durable" if s.bucket else "local_only")
+        from .schedules import status
+
+        try:
+            jobs = await asyncio.to_thread(status)
+        except Exception:  # Scheduler evidence must never fail the durable checkpoint.
+            emit("scheduled_job", job="status", outcome="unavailable")
+            jobs = []
+        for job in jobs:
+            marker = (job["last_run_at"], job["last_status"])
+            if marker[0] and observed_runs.get(job["name"]) != marker:
+                emit("scheduled_job", job=job["name"], outcome=job["last_status"] or "unknown",
+                     status="delivery_unverified" if job["delivery_unverified"] else
+                     "delivery_failed" if job["delivery_failed"] else "native_status")
+                observed_runs[job["name"]] = marker
         return {"status": "checkpointed", "durable": bool(s.bucket)}
+
+    @app.get("/schedules")
+    async def schedules():
+        from .schedules import status
+
+        return {"items": await asyncio.to_thread(status)}
+
+    @app.post("/schedules/{name}/run")
+    async def schedule_run(name: str, request: Request):
+        from .schedules import run_now
+
+        if await body(request) != {}:
+            raise PolicyError("Job prompts, destinations and schedules cannot be overridden")
+        async with schedule_lock:
+            result = await asyncio.to_thread(run_now, name)
+            emit("scheduled_trigger", job=name, outcome="queued")
+            return result
 
     @app.post("/jobs/alerts")
     async def alerts():
@@ -212,8 +245,13 @@ def internal_app(s: Settings, *, router=None, broker=None):
                 return JSONResponse({"error": "Cloud authentication recovery is required"}, 503)
         payload = await body(request)
         transcript = chat_payload(payload)
-        decision = decide(transcript["messages"])
-        if broker.store.private_session(request.headers.get("x-a3-session"), decision.private):
+        decision = decide(transcript["messages"], classroom_cloud=s.classroom_cloud)
+        session = request.headers.get("x-a3-session")
+        if s.classroom_cloud and isinstance(session, str) and session:
+            # Flags from the original build also marked tool use private; classroom mode keeps
+            # its own flags so only user-marked private turns stay sticky.
+            session = "classroom:" + session
+        if broker.store.private_session(session, decision.private):
             decision = Decision("local", "private_session", "private", True)
         adapter = OAuthRouter(router, payload, request.headers)
         try:
@@ -363,6 +401,18 @@ def edge_app(s: Settings, client=None, policy_client=None):
     @app.get("/content")
     async def content(request: Request):
         return await content_proxy(request, "/content", "GET")
+
+    @app.get("/schedules")
+    async def schedules(request: Request):
+        return await content_proxy(request, "/schedules", "GET")
+
+    @app.post("/schedules/{name}/run")
+    async def schedule_run(name: str, request: Request):
+        from .schedules import RUNNABLE
+
+        if name not in RUNNABLE:
+            raise PolicyError("Unknown run-now schedule")
+        return await content_proxy(request, "/schedules/" + name + "/run", "POST")
 
     @app.post("/content/{identifier}/review")
     async def content_review(identifier: str, request: Request):

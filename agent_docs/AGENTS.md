@@ -201,4 +201,6 @@ Once my observation starts, I make no source, Markdown, configuration, commit, p
 
 ### Authorized connection-recovery exception — November 19
 
+The November 27 regrade correction supersedes the earlier freeze only for the instructor-permitted laptop-independence and credential fixes. I authorized implementation, tests and preparation of the regrade evidence. Current scope and acceptance checks are in REGRADE_STATUS.md. Original submitted evidence remains unchanged; readiness requires actual deployment verification.
+
 I explicitly approved the tested local connection-recovery repair, affected documentation, commit/push, protected publication and controlled redeployment. This is a narrow exception to the observation freeze, not permission for unrelated changes. My models, private-local policy, resource allocation and $4 budget stay unchanged. I retain the original start timestamp and all failures, record the replacement image and actual interruption, and restore the freeze after live acceptance. The existing CI/security and GitHub production-review gates still apply.

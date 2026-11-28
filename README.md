@@ -35,7 +35,8 @@ Telegram messages use bold headings and Unicode bullets without technical cron w
 - **Primary:** Hermes OpenAI browser OAuth with `gpt-6.1-sol`.
 - **Local:** Ollama `gemma4:e2b`, 65,536-token context, thinking disabled for short local turns.
 - **Fallback:** NVIDIA `nvidia/nemotron-3-ultra-550b-a55b`, with bounded attempts.
-- **Privacy:** private conversations and private tool context stay on local Gemma. If it is unavailable, I hold those requests. Cloud-eligible work can use the cloud when my laptop is offline.
+- **Privacy:** turns I mark private or confidential stay on local Gemma; if it is unavailable, I hold them and send nothing to cloud.
+- **Classroom cloud policy:** with `A3_CLASSROOM_CLOUD=true`, email, calendar and memory tool results from my dedicated synthetic classroom account may use the cloud, so these workflows keep working when my laptop is offline. Simple tasks still prefer local Gemma and fall back to cloud. The setting defaults to `false`, which keeps all tool results local.
 - **Deployment:** one Cloud Run **Instance** in `us-west1`, with 1 vCPU / 2 GiB. The existing registry and state bucket are in `us-central1`.
 - **Storage:** transactional SQLite/native Hermes files with generation-fenced private GCS checkpoints.
 - **Credentials:** ignored local files or pinned Secret Manager versions; separate local/cloud OAuth sign-ins.
@@ -91,7 +92,17 @@ My $4 project target is tracked, not enforced as a billing hard cap. Lifetime li
 
 Original course materials remain unchanged under local `docs/` and are excluded from Git. The [Hermes v0.22.7 framework](https://github.com/NousResearch/hermes-agent/tree/v0.22.7) supplies the native platform; source/adaptation attribution is recorded in my Process Log.
 
-Weather is fetched fresh and checked for the current local date, valid values and observation age. Temporary transport/server failures get one bounded retry. Failed local connection establishment gets up to two bounded retries within the request deadline. After those attempts, ordinary Gemma outages use OpenAI OAuth first, with NVIDIA as the transient-failure fallback; private requests stay held locally. Inferences that may already have been submitted are not automatically replayed. My frozen source is independent of the separately collected 48-hour logs and video.
+Weather is fetched fresh and checked for the current local date, valid values and observation age. Temporary transport/server failures get one bounded retry. Failed local connection establishment gets up to two bounded retries within the request deadline. Ordinary Gemma outages use OpenAI OAuth first, with NVIDIA as bounded fallback; the classroom policy also permits fallback after rejected primary calls. Turns marked private or confidential are always held when local Gemma is unavailable. Inferences that may already have been submitted locally are not automatically replayed. My original submission and observation evidence remain separate from the November 27 regrade corrections.
+
+## Regrade verification
+
+I use only fictional data in the classroom cloud profile. I can say “Remember that my fictional project is called Bluebird,” open **New chat**, and ask for its name. Saved facts live in the transactional store rather than the browser conversation; unsaved conversation history is not promised.
+
+Email drafts still require exact-payload approval through `/review DRAFT_ID` in the owner's Telegram account. Neither cloud inference nor the browser key can approve a send. Model tools cannot change schedules or trigger run-now execution.
+
+The browser's **Scheduled deliveries** panel can queue the existing morning briefing or recap using native Hermes run-now, then show native execution status. Queuing does not prove delivery: I inspect the completed status and actual Telegram message. The controls require authentication, accept no custom prompts/destinations, preserve daily schedules, and refuse paused, pending or recently executed jobs.
+
+I record original evidence, new validation, and remaining blockers separately in [REGRADE_STATUS.md](agent_docs/REGRADE_STATUS.md). The regrade is not ready until the corrected live deployment and laptop-off checks pass.
 
 ## License
 
