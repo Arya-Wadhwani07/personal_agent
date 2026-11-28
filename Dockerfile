@@ -33,8 +33,8 @@ USER 10001:10001
 FROM python:3.14-slim-trixie@sha256:9aaa474097d094040649f2162a627c0049b408f52138d980916788d80f04802f AS runtime
 ENV LD_LIBRARY_PATH=/usr/local/lib PATH=/app/.venv/bin:$PATH PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 HOME=/state HERMES_HOME=/state/hermes A3_STATE_DIR=/state
 WORKDIR /app
-# Security update absent from the pinned base; explicit package version preserves reviewability.
-RUN apt-get update && apt-get install -y --no-install-recommends zlib1g=1:1.3.dfsg+really1.3.1-1+deb13u1 && rm -rf /var/lib/apt/lists/*
+# Security updates absent from the pinned base; explicit package versions preserve reviewability.
+RUN apt-get update && apt-get install -y --no-install-recommends zlib1g=1:1.3.dfsg+really1.3.1-1+deb13u1 libzstd1=1.5.7+dfsg-1+deb13u1 && rm -rf /var/lib/apt/lists/*
 COPY --from=build /app /app
 COPY --from=tailnet /out/tailscale /usr/local/bin/tailscale
 COPY --from=tailnet /out/tailscaled /usr/local/bin/tailscaled
