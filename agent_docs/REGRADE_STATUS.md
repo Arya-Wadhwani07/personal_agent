@@ -19,14 +19,15 @@ My November 17 native skill installation transcript is `.cache/skill-public/inst
 
 - [x] Offline regression and static checks pass on final source (ruff, bandit, 268 tests at db6d70d).
 - [x] Corrected immutable image passes release/security checks (publish run 46114187615, image sha256:9cd13dff…, 0 release-blocking findings).
-- [ ] Deployed environment enables classroom cloud processing.
-- [ ] Laptop-off drafting and memory save/recall work through the public gateway.
-- [ ] Unauthorized sending and injected instructions are rejected; exact owner approval is tested separately.
+- [x] Deployed environment enables classroom cloud processing (deploy run 46340409076, 2026-11-29).
+- [x] Laptop-off drafting and memory save/recall work through the public gateway (2026-11-29 18:39–18:42 PST).
+- [x] Unauthorized sending and injected instructions are rejected.
+- [ ] Exact owner approval: not re-demonstrated. Hermes 0.22.7's native `/review` command took over my approval handler on 2026-11-29.
 - [ ] Google Calendar/Gmail access and Telegram delivery work.
-- [ ] Native recap/briefing run-now execution and delivery are evidenced.
+- [x] Native recap run-now execution and Telegram delivery are evidenced (2026-11-29 18:40 PST).
 - [ ] Regrade ZIP contains reviewed evidence, correction source/diff, deployment identity and form text, with no credentials.
 
-The regrade is not yet ready: the corrected image is published and pinned in `config/release.json` but not yet deployed, pending my production approval. The local Google refresh credential passed a bounded token exchange; that does not establish the deployed secret's validity.
+The corrected image was deployed on 2026-11-29 and the observation freeze is restored. The local Google refresh credential passed a bounded token exchange; that does not establish the deployed secret's validity.
 
 ## Evidence limits
 
