@@ -9,7 +9,7 @@ I received 75/100. On November 27, I authorized implementation and evidence prep
 - I permit the existing NVIDIA fallback after a rejected primary call in classroom mode, retaining quotas, deadlines and actual-model logging.
 - I accept natural-language fictional memory requests. Values must occur in the actual user's explicit request to remember them; secrets/instruction-like facts are refused. Model-generated keys need not occur verbatim. Recall reads persistent facts and does not manufacture unsaved conversation history.
 - I added authenticated native morning/recap run-now controls. Prompts, recipients and schedules cannot be overridden. Paused jobs and rapid repeated runs remain blocked. Status exposes native outcomes separately from generated chat.
-- I migrate the old generated privacy sentence in restored SOUL files while preserving saved preferences. The runtime system prompt explains the selected policy.
+- The runtime system prompt explains the selected policy; restored SOUL files and saved preferences are left unchanged.
 
 ## Existing omitted evidence
 
@@ -17,8 +17,8 @@ My November 17 native skill installation transcript is `.cache/skill-public/inst
 
 ## Acceptance checklist
 
-- [ ] Offline regression and static checks pass on final source.
-- [ ] Corrected immutable image passes release/security checks.
+- [x] Offline regression and static checks pass on final source (ruff, bandit, 268 tests at db6d70d).
+- [x] Corrected immutable image passes release/security checks (publish run 46114187615, image sha256:9cd13dff…, 0 release-blocking findings).
 - [ ] Deployed environment enables classroom cloud processing.
 - [ ] Laptop-off drafting and memory save/recall work through the public gateway.
 - [ ] Unauthorized sending and injected instructions are rejected; exact owner approval is tested separately.
@@ -26,7 +26,7 @@ My November 17 native skill installation transcript is `.cache/skill-public/inst
 - [ ] Native recap/briefing run-now execution and delivery are evidenced.
 - [ ] Regrade ZIP contains reviewed evidence, correction source/diff, deployment identity and form text, with no credentials.
 
-The regrade is not yet ready. GCP inspection currently requires renewed operator browser authentication. The local Google refresh credential passed a bounded token exchange; that does not establish the deployed secret's validity.
+The regrade is not yet ready: the corrected image is published and pinned in `config/release.json` but not yet deployed, pending my production approval. The local Google refresh credential passed a bounded token exchange; that does not establish the deployed secret's validity.
 
 ## Evidence limits
 
